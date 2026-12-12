@@ -106,7 +106,7 @@ button:hover:not(:disabled) {
   gap: 0.75rem;
 }
 
-/* Only show as flex when visible, so the hidden attribute still hides it. */
+/* display:flex here would beat [hidden] */
 .capture:not([hidden]) {
   display: flex;
 }
@@ -140,7 +140,7 @@ button:hover:not(:disabled) {
   display: none;
 }
 
-/* Before the camera starts, the status sits under the intro panel. */
+/* under the intro panel until the camera is on */
 #intro:not([hidden]) ~ .status {
   bottom: auto;
   top: calc(50% + 9rem);

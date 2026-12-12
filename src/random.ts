@@ -1,10 +1,6 @@
-/** A function that returns a number from 0 (inclusive) to 1 (exclusive). */
 export type Rng = () => number;
 
-/**
- * Small seeded random number generator (mulberry32).
- * The same seed always gives the same sequence, which keeps tests repeatable.
- */
+// mulberry32: tiny and seedable, so tests get the same fish every run.
 export function createRng(seed: number): Rng {
   let state = seed >>> 0;
   return () => {
@@ -16,7 +12,6 @@ export function createRng(seed: number): Rng {
   };
 }
 
-/** Random number between min and max. */
 export function range(rng: Rng, min: number, max: number): number {
   return min + rng() * (max - min);
 }

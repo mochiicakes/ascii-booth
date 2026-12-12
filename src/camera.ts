@@ -1,4 +1,3 @@
-/** Turns a camera error into a message a visitor can act on. No technical details. */
 export function cameraErrorMessage(error: unknown): string {
   const name = error instanceof Error ? error.name : "";
   switch (name) {
@@ -17,8 +16,8 @@ export function cameraErrorMessage(error: unknown): string {
   }
 }
 
-/** Asks for the front camera, video only, and starts playing it into a hidden video element. */
 export async function startCamera(): Promise<HTMLVideoElement> {
+  // mediaDevices is undefined on plain http
   if (!navigator.mediaDevices?.getUserMedia) {
     const error = new Error("Camera API unavailable");
     error.name = "InsecureContext";

@@ -1,9 +1,6 @@
 import { type Rng, range } from "./random";
 
-/**
- * Warm sunlight and a teal water tint over the camera image,
- * like the reference photos taken through a tank.
- */
+// Warm sun + teal water, roughly matching the tank reference shots.
 export function gradeVideo(ctx: CanvasRenderingContext2D, width: number, height: number): void {
   ctx.save();
   ctx.globalCompositeOperation = "soft-light";
@@ -14,7 +11,6 @@ export function gradeVideo(ctx: CanvasRenderingContext2D, width: number, height:
   ctx.fillStyle = "rgba(150, 205, 195, 0.35)";
   ctx.fillRect(0, 0, width, height);
 
-  // Sun coming in from the top right.
   ctx.globalCompositeOperation = "screen";
   const sun = ctx.createRadialGradient(width, 0, 0, width, 0, Math.max(width, height) * 0.9);
   sun.addColorStop(0, "rgba(255, 200, 120, 0.35)");
@@ -24,7 +20,6 @@ export function gradeVideo(ctx: CanvasRenderingContext2D, width: number, height:
   ctx.restore();
 }
 
-/** Builds a still layer of smudges and dust specks on the glass. */
 export function createSmudges(width: number, height: number, rng: Rng): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width));
@@ -36,13 +31,14 @@ export function createSmudges(width: number, height: number, rng: Rng): HTMLCanv
     const x = range(rng, 0, width);
     const y = range(rng, 0, height);
     const r = range(rng, 40, 180);
-    const smudge = ctx.createRadialGradient(x, y, 0, x, y, r);
-    smudge.addColorStop(0, `rgba(255, 245, 230, ${range(rng, 0.03, 0.08)})`);
-    smudge.addColorStop(1, "rgba(255, 245, 230, 0)");
-    ctx.fillStyle = smudge;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255, 245, 230, ${range(rng, 0.03, 0.08)})`);
+    g.addColorStop(1, "rgba(255, 245, 230, 0)");
+    ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
 
+  // dust
   ctx.fillStyle = "rgba(255, 250, 240, 0.35)";
   for (let i = 0; i < 260; i++) {
     ctx.beginPath();
@@ -52,7 +48,6 @@ export function createSmudges(width: number, height: number, rng: Rng): HTMLCanv
   return canvas;
 }
 
-/** The glass itself: smudges and a soft dark edge. Drawn last, over everything. */
 export function drawGlass(
   ctx: CanvasRenderingContext2D,
   smudges: HTMLCanvasElement,
@@ -64,17 +59,19 @@ export function drawGlass(
   ctx.drawImage(smudges, 0, 0, width, height);
 
   ctx.globalCompositeOperation = "source-over";
-  const edge = ctx.createRadialGradient(
-    width / 2,
-    height / 2,
+  const cx = width / 2;
+  const cy = height / 2;
+  const vignette = ctx.createRadialGradient(
+    cx,
+    cy,
     Math.min(width, height) * 0.35,
-    width / 2,
-    height / 2,
+    cx,
+    cy,
     Math.max(width, height) * 0.75,
   );
-  edge.addColorStop(0, "rgba(5, 12, 10, 0)");
-  edge.addColorStop(1, "rgba(5, 12, 10, 0.55)");
-  ctx.fillStyle = edge;
+  vignette.addColorStop(0, "rgba(5, 12, 10, 0)");
+  vignette.addColorStop(1, "rgba(5, 12, 10, 0.55)");
+  ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
 }

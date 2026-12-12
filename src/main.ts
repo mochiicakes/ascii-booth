@@ -3,43 +3,35 @@ import { cameraErrorMessage, startCamera } from "./camera";
 import { savePhoto } from "./capture";
 import { Scene } from "./scene";
 
-function byId<T extends HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`Missing #${id}`);
-  return el as T;
-}
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-const canvas = byId<HTMLCanvasElement>("stage");
-const intro = byId<HTMLElement>("intro");
-const startButton = byId<HTMLButtonElement>("start");
-const captureButton = byId<HTMLButtonElement>("capture");
-const status = byId<HTMLElement>("status");
+const canvas = $<HTMLCanvasElement>("stage");
+const intro = $("intro");
+const startButton = $<HTMLButtonElement>("start");
+const captureButton = $<HTMLButtonElement>("capture");
+const status = $("status");
 
 const ctx = canvas.getContext("2d");
 if (!ctx) throw new Error("2D canvas not supported");
 
 const scene = new Scene();
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let video: HTMLVideoElement | null = null;
 
-// Slower swimming for people who ask for less motion.
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const speed = () => (reducedMotion.matches ? 0.35 : 1);
-
-function resize(): void {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
+function resize() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  canvas.width = Math.round(innerWidth * dpr);
+  canvas.height = Math.round(innerHeight * dpr);
   ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-  scene.resize(width, height);
+  scene.resize(innerWidth, innerHeight);
 }
 
 let last = performance.now();
 let time = 0;
-function frame(now: number): void {
-  // Cap the step so a background tab doesn't make fish jump when it returns.
-  const dt = Math.min(0.05, (now - last) / 1000) * speed();
+function frame(now: number) {
+  // clamp so fish don't jump after the tab was in the background
+  let dt = Math.min(0.05, (now - last) / 1000);
+  if (reducedMotion.matches) dt *= 0.35;
   last = now;
   time += dt;
   scene.update(dt);
@@ -56,13 +48,13 @@ startButton.addEventListener("click", async () => {
     captureButton.hidden = false;
     captureButton.focus();
     status.textContent = "";
-  } catch (error) {
-    status.textContent = cameraErrorMessage(error);
+  } catch (err) {
+    status.textContent = cameraErrorMessage(err);
     startButton.disabled = false;
   }
 });
 
-async function capture(): Promise<void> {
+async function capture() {
   if (captureButton.hidden || captureButton.disabled) return;
   captureButton.disabled = true;
   try {
@@ -76,14 +68,13 @@ async function capture(): Promise<void> {
 }
 
 captureButton.addEventListener("click", capture);
-window.addEventListener("keydown", (event) => {
-  // Space takes a photo, unless a button already has focus (it handles Space itself).
-  if (event.code === "Space" && !(document.activeElement instanceof HTMLButtonElement)) {
-    event.preventDefault();
-    void capture();
-  }
+addEventListener("keydown", (e) => {
+  // a focused button already handles Space itself
+  if (e.code !== "Space" || document.activeElement instanceof HTMLButtonElement) return;
+  e.preventDefault();
+  void capture();
 });
 
-window.addEventListener("resize", resize);
+addEventListener("resize", resize);
 resize();
 requestAnimationFrame(frame);

@@ -1,25 +1,23 @@
 import { pixelsToCells, SOLID_RAMP } from "./ascii";
 
-/** Monospace glyphs are about 0.6 times as wide as they are tall. */
+// Rough width/height of a monospace glyph.
 const GLYPH_ASPECT = 0.6;
 
-/**
- * One depth layer drawn as ASCII.
- * Shapes are drawn in screen pixels onto a tiny hidden canvas with one pixel per
- * character cell; each pixel then becomes one colored character on screen.
- */
+// Fish are painted in screen coordinates onto a tiny canvas where one pixel is one
+// character cell, then each pixel is drawn back as a colored glyph. Bigger cells
+// read as closer and blurrier.
 export class AsciiLayer {
-  readonly cellH: number;
   readonly cellW: number;
-  private readonly buffer: CanvasRenderingContext2D;
+  readonly cellH: number;
   private readonly opacity: number;
+  private readonly buffer: CanvasRenderingContext2D;
   private cols = 0;
   private rows = 0;
 
   constructor(cellSize: number, opacity: number) {
-    this.opacity = opacity;
     this.cellH = cellSize;
     this.cellW = Math.max(1, Math.round(cellSize * GLYPH_ASPECT));
+    this.opacity = opacity;
     const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     if (!ctx) throw new Error("2D canvas not supported");
     this.buffer = ctx;
@@ -32,7 +30,6 @@ export class AsciiLayer {
     this.buffer.canvas.height = this.rows;
   }
 
-  /** Clears the hidden canvas and lets `draw` paint shapes on it in screen pixels. */
   paint(draw: (ctx: CanvasRenderingContext2D) => void): void {
     const ctx = this.buffer;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -41,20 +38,19 @@ export class AsciiLayer {
     draw(ctx);
   }
 
-  /** Draws the painted shapes onto the target as characters. */
   render(target: CanvasRenderingContext2D): void {
-    if (this.cols === 0 || this.rows === 0) return;
+    if (!this.cols || !this.rows) return;
     const { data } = this.buffer.getImageData(0, 0, this.cols, this.rows);
-    // Goldfish colors sit between about 0.3 and 0.85 brightness; stretch that band.
+    // goldfish colors land between ~0.3 and ~0.85 brightness
     const cells = pixelsToCells(data, this.cols, this.rows, SOLID_RAMP, 24, 0.3, 0.85);
 
     target.save();
     target.font = `bold ${this.cellH}px ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace`;
     target.textBaseline = "top";
-    for (const cell of cells) {
-      target.globalAlpha = cell.alpha * this.opacity;
-      target.fillStyle = `rgb(${cell.r},${cell.g},${cell.b})`;
-      target.fillText(cell.char, cell.col * this.cellW, cell.row * this.cellH);
+    for (const c of cells) {
+      target.globalAlpha = c.alpha * this.opacity;
+      target.fillStyle = `rgb(${c.r},${c.g},${c.b})`;
+      target.fillText(c.char, c.col * this.cellW, c.row * this.cellH);
     }
     target.restore();
   }

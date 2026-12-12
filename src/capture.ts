@@ -1,22 +1,15 @@
-/** File name for a saved photo, from local time: ascii-booth-2026-12-13-041900.png */
-export function photoFileName(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-  return `ascii-booth-${day}-${time}.png`;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function photoFileName(d: Date): string {
+  const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const time = `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  return `ascii-booth-${date}-${time}.png`;
 }
 
-/**
- * Saves the canvas as a PNG download on this device.
- * Nothing is uploaded or kept in the browser after the download starts.
- */
 export function savePhoto(canvas: HTMLCanvasElement, date = new Date()): Promise<void> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
-      if (!blob) {
-        reject(new Error("Could not create the image"));
-        return;
-      }
+      if (!blob) return reject(new Error("toBlob returned null"));
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;

@@ -4,14 +4,12 @@ import { type Rng, range } from "./random";
 export interface Bubble {
   x: number;
   y: number;
-  /** Rise speed in pixels per second. */
   speed: number;
-  /** Font size in pixels; bigger bubbles are closer to the glass. */
   size: number;
   phase: number;
 }
 
-const CHARS = [".", "°", "o", "O"] as const;
+const CHARS = ".°oO";
 
 export function createBubble(rng: Rng, bounds: Bounds, anywhere = true): Bubble {
   const size = range(rng, 8, 26);
@@ -24,16 +22,14 @@ export function createBubble(rng: Rng, bounds: Bounds, anywhere = true): Bubble 
   };
 }
 
-/** Moves a bubble up; once it leaves the top it starts again at the bottom. */
 export function updateBubble(bubble: Bubble, dt: number, bounds: Bounds, rng: Rng): void {
   bubble.y -= bubble.speed * dt;
   if (bubble.y < -bubble.size) Object.assign(bubble, createBubble(rng, bounds, false));
 }
 
-/** The character for a bubble: small bubbles are dots, big ones are rings. */
 export function bubbleChar(size: number): string {
-  const i = Math.min(CHARS.length - 1, Math.floor((size - 8) / 5));
-  return CHARS[Math.max(0, i)] ?? ".";
+  const i = Math.floor((size - 8) / 5);
+  return CHARS.charAt(Math.max(0, Math.min(CHARS.length - 1, i)));
 }
 
 export function drawBubble(ctx: CanvasRenderingContext2D, bubble: Bubble, time: number): void {
