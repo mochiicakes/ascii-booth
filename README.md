@@ -11,6 +11,12 @@ npm install   # also installs the git hooks
 npm run dev
 ```
 
+To test the production build with the same security headers as the live site (from `vercel.json`):
+
+```sh
+npm run build && npm run preview
+```
+
 ## Checks
 
 `npm run check` runs every gate, fastest first. CI runs the same command.

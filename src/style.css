@@ -4,14 +4,144 @@
   box-sizing: border-box;
 }
 
+:root {
+  --font: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --tank: #0e1614;
+  --paper: #f3e6d3;
+  --ink: #1a0d05;
+  --goldfish: #ff7a1a;
+  --sun: #ffd27a;
+  --panel-bg: rgb(14 22 20 / 0.82);
+  --panel-text: var(--paper);
+  --muted: #c9bba6;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --panel-bg: rgb(244 239 230 / 0.9);
+    --panel-text: #1d1a16;
+    --muted: #4d443a;
+  }
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
+  overflow: hidden;
+  background: var(--tank);
+  font-family: var(--font);
 }
 
 #stage {
   display: block;
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.panel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1.75rem;
+  border-radius: 0.5rem;
+  background: var(--panel-bg);
+  color: var(--panel-text);
+  backdrop-filter: blur(6px);
+}
+
+.panel h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.panel p {
+  margin: 0 0 0.5rem;
+  line-height: 1.5;
+}
+
+.panel .note {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-bottom: 1.25rem;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--goldfish);
+  border: 0;
+  border-radius: 0.375rem;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button:hover:not(:disabled) {
+  background: var(--sun);
+}
+
+.capture {
+  position: fixed;
+  left: 50%;
+  bottom: 2rem;
+  translate: -50% 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Only show as flex when visible, so the hidden attribute still hides it. */
+.capture:not([hidden]) {
+  display: flex;
+}
+
+.capture kbd {
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 400;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+}
+
+.status {
+  position: fixed;
+  left: 50%;
+  bottom: 5.5rem;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.375rem;
+  background: var(--panel-bg);
+  color: var(--panel-text);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.status:empty {
+  display: none;
+}
+
+/* Before the camera starts, the status sits under the intro panel. */
+#intro:not([hidden]) ~ .status {
+  bottom: auto;
+  top: calc(50% + 9rem);
 }
