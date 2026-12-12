@@ -1,0 +1,30 @@
+name: Set up tools
+description: Node, pinned npm, project dependencies and a checksum-verified gitleaks binary.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - name: Pin npm to the version in package.json
+      shell: bash
+      run: npm install -g "$(node -p "require('./package.json').packageManager")"
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Install gitleaks
+      shell: bash
+      env:
+        GITLEAKS_VERSION: 8.30.1
+        GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      run: |
+        file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+        curl -sSfL -o "$file" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${file}"
+        echo "${GITLEAKS_SHA256}  ${file}" | sha256sum -c -
+        tar -xzf "$file" -C "$RUNNER_TEMP" gitleaks
+        echo "$RUNNER_TEMP" >> "$GITHUB_PATH"

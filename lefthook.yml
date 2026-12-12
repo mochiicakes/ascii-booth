@@ -1,0 +1,16 @@
+# Git hooks. Installed by `npm install` (postinstall runs `lefthook install`).
+pre-commit:
+  parallel: true
+  jobs:
+    - name: biome
+      glob: "*.{js,ts,json,jsonc,css}"
+      run: npx biome check --write --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+
+    - name: secrets
+      run: gitleaks git --staged --redact --no-banner
+
+    # Blocks files over 1 MB. No maintained npm tool does only this, so it is one shell line.
+    # Large model files (MediaPipe) will be added later through an allow-list here.
+    - name: large-files
+      run: for f in {staged_files}; do if [ -f "$f" ] && [ "$(wc -c < "$f")" -gt 1048576 ]; then echo "$f is over 1 MB"; exit 1; fi; done

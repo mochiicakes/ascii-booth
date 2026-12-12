@@ -1,0 +1,29 @@
+{
+  "name": "ascii-booth",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "npm@12.2.3",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "format": "biome format --write",
+    "lint": "biome lint",
+    "fix": "biome check --write",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "build": "vite build",
+    "audit": "npm audit --audit-level=high",
+    "secrets": "gitleaks git --redact --no-banner",
+    "check": "biome ci --error-on-warnings && npm run typecheck && npm run test && npm run build && npm run audit && npm run secrets",
+    "postinstall": "lefthook install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "lefthook": "2.3.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}
