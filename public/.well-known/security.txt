@@ -1,4 +1,4 @@
-Contact: https://github.com/mochiicakes/ascii-booth/security/advisories/new
+Contact: mailto:mochii.devving@gmail.com
 Expires: 2027-12-13T00:00:00.000Z
 Preferred-Languages: en
 Policy: https://github.com/mochiicakes/ascii-booth/blob/main/SECURITY.md

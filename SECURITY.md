@@ -2,8 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report it privately through GitHub:
-[Security tab, "Report a vulnerability"](https://github.com/mochiicakes/ascii-booth/security/advisories/new).
+Please report it privately by email: [mochii.devving@gmail.com](mailto:mochii.devving@gmail.com).
 
 Do not open a public issue for security problems.
 
