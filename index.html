@@ -3,10 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ascii-booth</title>
+    <meta name="color-scheme" content="dark light" />
+    <title>ascii booth</title>
   </head>
   <body>
-    <canvas id="stage"></canvas>
+    <main>
+      <canvas id="stage" aria-label="Photo booth preview with ASCII goldfish"></canvas>
+
+      <section id="intro" class="panel" aria-labelledby="intro-title">
+        <h1 id="intro-title">ascii booth</h1>
+        <p>Sit behind the glass with the goldfish.</p>
+        <p class="note">Your camera stays on this device. Nothing is uploaded.</p>
+        <button id="start" type="button">Start camera</button>
+      </section>
+
+      <button id="capture" class="capture" type="button" hidden>
+        Take photo <kbd>Space</kbd>
+      </button>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
